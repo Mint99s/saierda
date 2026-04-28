@@ -231,24 +231,28 @@ class Player(LivingEntity):
             effect_x = self.attack_effect['x'] - camera_x
             effect_y = self.attack_effect['y'] - camera_y
             
-            # 计算特效透明度
+            # 计算特效透明度（确保在有效范围内）
             elapsed = pygame.time.get_ticks() - self.attack_effect['start_time']
             progress = elapsed / self.attack_effect['duration']
-            alpha = int(255 * (1 - progress))
+            alpha = int(255 * max(0, 1 - progress))  # 确保alpha不小于0
             
-            # 绘制攻击范围（圆形）
-            attack_surface = pygame.Surface((self.attack_range * 2, self.attack_range * 2), pygame.SRCALPHA)
-            pygame.draw.circle(
-                attack_surface,
-                (255, 255, 0, alpha),
-                (self.attack_range, self.attack_range),
-                self.attack_range // 2,
-                3
-            )
-            surface.blit(
-                attack_surface,
-                (effect_x - self.attack_range, effect_y - self.attack_range)
-            )
+            if alpha > 0:
+                # 绘制攻击范围（圆形）
+                attack_surface = pygame.Surface((self.attack_range * 2, self.attack_range * 2), pygame.SRCALPHA)
+                # 使用RGB颜色绘制，然后设置表面透明度
+                pygame.draw.circle(
+                    attack_surface,
+                    (255, 255, 0),  # RGB颜色（不带alpha）
+                    (self.attack_range, self.attack_range),
+                    self.attack_range // 2,
+                    3
+                )
+                # 设置整个表面的透明度
+                attack_surface.set_alpha(alpha)
+                surface.blit(
+                    attack_surface,
+                    (effect_x - self.attack_range, effect_y - self.attack_range)
+                )
             
     def add_key(self, count=1):
         """
