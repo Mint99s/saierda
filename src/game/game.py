@@ -6,6 +6,13 @@
 import pygame
 import os
 import sys
+import io
+
+# 设置控制台输出编码为UTF-8（解决Windows控制台乱码）
+if sys.platform == 'win32':
+    # 尝试设置控制台编码
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
 # 添加父目录到Python路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -54,10 +61,10 @@ class Game:
         self.keys_pressed = {}
         self.keys_just_pressed = {}
         
-        # 字体
-        self.font_large = pygame.font.Font(None, 48)
-        self.font_medium = pygame.font.Font(None, 36)
-        self.font_small = pygame.font.Font(None, 24)
+        # 字体（支持中文）
+        self.font_large = self._get_chinese_font(48)
+        self.font_medium = self._get_chinese_font(36)
+        self.font_small = self._get_chinese_font(24)
         
         # 消息系统
         self.messages = []
@@ -65,6 +72,65 @@ class Game:
         
         # 暂停
         self.running = True
+        
+    def _get_chinese_font(self, size):
+        """
+        获取支持中文的字体
+        
+        参数:
+            size: 字体大小
+            
+        返回:
+            pygame.font.Font: 字体对象
+        """
+        # 尝试的中文字体列表（按优先级排序）
+        font_candidates = [
+            # Windows常用中文字体
+            'msyh.ttc',      # 微软雅黑
+            'simhei.ttf',    # 黑体
+            'simsun.ttc',    # 宋体
+            'simkai.ttf',    # 楷体
+            'simfang.ttf',   # 仿宋
+            # macOS常用中文字体
+            'PingFang.ttc',
+            'STHeiti Light.ttc',
+            # Linux常用中文字体
+            'NotoSansCJK-Regular.ttc',
+            'wqy-microhei.ttc',
+        ]
+        
+        # 首先尝试使用pygame的SysFont
+        try:
+            # 尝试系统中文字体
+            font = pygame.font.SysFont('microsoftyahei, simhei, sans-serif', size)
+            return font
+        except:
+            pass
+        
+        # 尝试查找系统字体文件
+        for font_name in font_candidates:
+            try:
+                # 尝试在常见字体路径查找
+                font_paths = [
+                    # Windows字体路径
+                    'C:\\Windows\\Fonts\\' + font_name,
+                    # macOS字体路径
+                    '/Library/Fonts/' + font_name,
+                    '/System/Library/Fonts/' + font_name,
+                    # Linux字体路径
+                    '/usr/share/fonts/truetype/' + font_name,
+                    '/usr/share/fonts/opentype/' + font_name,
+                ]
+                
+                for font_path in font_paths:
+                    if os.path.exists(font_path):
+                        return pygame.font.Font(font_path, size)
+            except:
+                continue
+        
+        # 如果都失败了，使用默认字体
+        print("警告: 未找到中文字体，中文可能显示为方块")
+        return pygame.font.Font(None, size)
         
     def _check_and_generate_assets(self):
         """
@@ -211,14 +277,17 @@ class Game:
         # 获取所有有碰撞的实体
         solid_entities = current_room.get_all_solid_entities()
         
+        # 使用 pygame.key.get_pressed() 获取键盘状态（推荐用于连续按键如移动）
+        keys = pygame.key.get_pressed()
+        
         # 玩家移动
         self.player.handle_input(
-            self.keys_pressed,
+            keys,
             current_room.walls,
             solid_entities
         )
         
-        # 玩家攻击
+        # 玩家攻击（使用事件驱动的单次按键检测）
         if pygame.K_SPACE in self.keys_just_pressed:
             self.player.attack_attack()
             
