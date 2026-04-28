@@ -1,0 +1,106 @@
+# -*- coding: utf-8 -*-
+"""
+游戏配置和常量设置
+"""
+import os
+import pygame
+
+# 游戏基本配置
+GAME_TITLE = "塞尔达风格冒险解谜游戏"
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+FPS = 60
+TILE_SIZE = 48
+
+# 颜色定义
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+BLUE = (0, 0, 255)
+YELLOW = (255, 255, 0)
+PURPLE = (128, 0, 128)
+ORANGE = (255, 165, 0)
+GRAY = (128, 128, 128)
+DARK_GRAY = (64, 64, 64)
+LIGHT_GRAY = (192, 192, 192)
+BROWN = (139, 69, 19)
+DARK_BROWN = (101, 67, 33)
+GOLD = (255, 215, 0)
+
+# 玩家配置
+PLAYER_SPEED = 4
+PLAYER_MAX_HEALTH = 100
+PLAYER_ATTACK_DAMAGE = 25
+PLAYER_ATTACK_RANGE = 60
+PLAYER_ATTACK_COOLDOWN = 500  # 毫秒
+PLAYER_INVINCIBLE_TIME = 1000  # 受伤后无敌时间
+
+# 怪物配置
+MONSTER_SPEED = 2
+MONSTER_MAX_HEALTH = 50
+MONSTER_ATTACK_DAMAGE = 10
+MONSTER_DETECTION_RANGE = 200
+MONSTER_ATTACK_RANGE = 40
+MONSTER_ATTACK_COOLDOWN = 1000
+
+# Boss配置
+BOSS_MAX_HEALTH = 300
+BOSS_ATTACK_DAMAGE = 20
+BOSS_SPEED = 1.5
+BOSS_ATTACK_RANGE = 80
+BOSS_DETECTION_RANGE = 400
+BOSS_ATTACK_COOLDOWN = 1500
+
+# 物品配置
+KEY_SPAWN_CHANCE = 0.3
+CHEST_SPAWN_CHANCE = 0.5
+HEALTH_PICKUP_AMOUNT = 25
+
+# 推箱谜题配置
+BOX_PUSH_SPEED = 5
+PUZZLE_SOLVED_DELAY = 1000
+
+# 地图配置
+ROOM_WIDTH = 20
+ROOM_HEIGHT = 15
+NUM_ROOMS = 5
+
+# 目录路径
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ASSETS_DIR = os.path.join(BASE_DIR, 'assets')
+IMAGES_DIR = os.path.join(ASSETS_DIR, 'images')
+MAPS_DIR = os.path.join(BASE_DIR, 'maps')
+
+# 确保目录存在
+for directory in [ASSETS_DIR, IMAGES_DIR, MAPS_DIR]:
+    if not os.path.exists(directory):
+        os.makedirs(directory)
+
+# 游戏状态
+STATE_MENU = 0
+STATE_PLAYING = 1
+STATE_PAUSED = 2
+STATE_GAME_OVER = 3
+STATE_VICTORY = 4
+STATE_BOSS_BATTLE = 5
+
+# 方向定义
+UP = (0, -1)
+DOWN = (0, 1)
+LEFT = (-1, 0)
+RIGHT = (1, 0)
+DIRECTIONS = [UP, DOWN, LEFT, RIGHT]
+
+# 地图瓦片类型
+TILE_FLOOR = 0
+TILE_WALL = 1
+TILE_DOOR = 2
+TILE_DOOR_LOCKED = 3
+TILE_CHEST = 4
+TILE_BUTTON = 5
+TILE_BOX = 6
+TILE_KEY = 7
+TILE_HEALTH = 8
+TILE_EXIT = 9
+TILE_SPAWN = 10
